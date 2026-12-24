@@ -1,4 +1,4 @@
-# Enterprise Resource Planning (P001)
+﻿# Enterprise Resource Planning (P001)
 
 A self-hosted ERP for small businesses covering inventory, sales, purchasing, finance and HR.
 Built with Next.js and TypeScript for the web app, with MySQL as the data store.
@@ -15,7 +15,8 @@ staff records in one place, with approvals.
 - Create an account, approved by the Owner
 - AI Analysis: forecasts, unusual entries, stock-out risk, top sellers, late approvals
 - Optional AI assistant using your own OpenAI-compatible model
-- Search, filters, pagination, CSV export, light and dark mode, 3D interface effects
+- Search, filters, pagination, CSV export, audit log, light and dark mode, 3D interface effects
+- Company name, currency and time zone are settings (defaults: USD, UTC; choose from USD, EUR, GBP, BDT and more in Settings).
 - Installable web app on Windows, macOS, iOS and Android, plus Android APK source
 
 ## Screenshots

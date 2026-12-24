@@ -1,4 +1,4 @@
-# How to set up
+﻿# How to set up
 
 Two ways: **A. VPS or local machine** and **B. Docker**.
 
