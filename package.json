@@ -1,0 +1,59 @@
+{
+  "name": "p001-erp",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "cf:build": "prisma generate && opennextjs-cloudflare build",
+    "cf:deploy": "npm run cf:build && wrangler deploy",
+    "deploy": "npm run cf:deploy",
+    "start": "next start",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "sms:outbox": "tsx scripts/sms-outbox.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "screenshots": "tsx scripts/screenshots.ts",
+    "apk": "bash android/build-apk.sh",
+    "licenses": "node scripts/check-licenses.mjs",
+    "create-owner": "tsx scripts/create-owner.ts",
+    "cover": "tsx scripts/cover.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "18.0.10",
+    "mariadb": "3.5.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prisma": "7.10.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "workerd@1.20261217.1": true
+  }
+}

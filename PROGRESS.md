@@ -1,0 +1,17 @@
+# Progress
+- [x] SPEC.md
+- [x] Database, auth, 2FA, roles
+- [x] Finance
+- [x] Sales
+- [x] Purchasing
+- [x] Inventory
+- [x] HR (employees, leave)
+- [x] Dashboard
+- [x] Users, settings, audit log
+- [x] PWA and Android APK (APK not yet tried on a device)
+- [x] Docs, screenshots, listing
+- [x] 3D effects
+- [x] AI Analysis and optional assistant
+- [ ] Try the assistant with a real model
+- [ ] Verify Docker build and both deployment guides on real hosts
+- [ ] Verify SMS with a real gateway

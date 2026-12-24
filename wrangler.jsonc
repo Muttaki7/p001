@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "p001-erp",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-24",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "p001-erp"
+    }
+  ],
+  "vars": {
+    "NEXTJS_ENV": "production"
+  }
+  // Add a Hyperdrive binding in the Cloudflare dashboard (or uncomment below
+  // with the ID from `npx wrangler hyperdrive create`) to connect to MySQL.
+  //,"hyperdrive": [
+  //  { "binding": "HYPERDRIVE", "id": "<YOUR_HYPERDRIVE_ID>" }
+  //]
+}
