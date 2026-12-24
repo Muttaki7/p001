@@ -24,7 +24,8 @@ Next.js 16, TypeScript, Prisma 7, MySQL 8.
 Installing from a browser needs HTTPS (or localhost). APK files run on Android only.
 The app needs a connection to your server; it does not work offline.
 
-See [HowToSetup.md](HowToSetup.md), [docs/](docs), [LISTING.md](LISTING.md).
+See [HowToSetup.md](HowToSetup.md), [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md),
+[docs/](docs), [LISTING.md](LISTING.md).
 
 ## Layout
 `src/modules` record definitions, `src/services` rules and database work,

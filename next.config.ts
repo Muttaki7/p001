@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+initOpenNextCloudflareForDev();
 
 const config: NextConfig = {
   poweredByHeader: false,
+  turbopack: { root: process.cwd() },
   // Loaded from node_modules at run time, never bundled (mariadb is LGPL).
   serverExternalPackages: ["mariadb", "@prisma/adapter-mariadb"],
   async headers() {
