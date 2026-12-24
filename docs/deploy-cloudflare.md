@@ -22,14 +22,15 @@ In the Cloudflare dashboard, use **Workers & Pages > Create > Pages > Connect
 to Git** (or edit the existing `p001` project) and set:
 
 - **Production branch:** `main`
-- **Build command:** `npm run cf:build`
+- **Build command:** `npm run build` (or `npm run cf:build`)
 - **Deploy command:** `npx wrangler deploy`
 - **Root directory:** `/` (the `wrangler.jsonc` file is at the repository root)
 
-`npm run cf:build` runs `prisma generate && opennextjs-cloudflare build`, which
-produces `.open-next/worker.js` and `.open-next/assets` that `wrangler deploy`
-expects. Do **not** use a bare `npx wrangler deploy` without the build step —
-that causes `Could not detect a directory containing static files`.
+`npm run build` runs `prisma generate`, `next build` and the OpenNext Cloudflare
+build, producing `.open-next/worker.js` and `.open-next/assets` that
+`wrangler deploy` expects. Do **not** run a bare `npx wrangler deploy` without
+the build step — that causes `Could not detect a directory containing static
+files`.
 
 ## 3. Configure bindings and secrets
 
