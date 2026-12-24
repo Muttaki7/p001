@@ -24,7 +24,8 @@ to Git** (or edit the existing `p001` project) and set:
 - **Production branch:** `main`
 - **Build command:** `npm run build` (or `npm run cf:build`)
 - **Deploy command:** `npx wrangler deploy`
-- **Root directory:** `/` (the `wrangler.jsonc` file is at the repository root)
+- **Root directory:** `/` (the `wrangler.jsonc` file is at the repository root, and
+  its `name` must match the Cloudflare Worker/Pages project name, `p001`)
 
 `npm run build` runs `prisma generate`, `next build` and the OpenNext Cloudflare
 build, producing `.open-next/worker.js` and `.open-next/assets` that
