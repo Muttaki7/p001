@@ -1,0 +1,14 @@
+node_modules/
+.next/
+src/generated/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+android/build/
+test-results/
+playwright-report/
+screenshots/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.*
+.git
+screenshots
+android/build
+src/generated
+test-results

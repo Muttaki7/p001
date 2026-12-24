@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  STAFF
+  AUDITOR
+}
+
+enum MfaMethod {
+  PIN
+  SMS
+}
+
+enum Status {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+model Department {
+  id Int @id @default(autoincrement())
+  name String
+  user_department User[] @relation("User_department")
+  grant_department Grant[] @relation("Grant_department")
+  financeEntry_department FinanceEntry[] @relation("FinanceEntry_department")
+  product_department Product[] @relation("Product_department")
+  salesOrder_department SalesOrder[] @relation("SalesOrder_department")
+  purchaseOrder_department PurchaseOrder[] @relation("PurchaseOrder_department")
+  employee_department Employee[] @relation("Employee_department")
+  leaveRequest_department LeaveRequest[] @relation("LeaveRequest_department")
+  @@unique([name])
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String
+  name String
+  role Role
+  departmentId Int?
+  passwordHash String
+  pinHash String
+  phone String?
+  mfaMethod MfaMethod @default(PIN)
+  active Boolean @default(true)
+  failedAttempts Int @default(0)
+  lockedUntil DateTime?
+  createdAt DateTime @default(now())
+  department Department? @relation("User_department", fields: [departmentId], references: [id])
+  grant_user Grant[] @relation("Grant_user")
+  session_user Session[] @relation("Session_user")
+  financeEntry_createdBy FinanceEntry[] @relation("FinanceEntry_createdBy")
+  product_createdBy Product[] @relation("Product_createdBy")
+  stockMovement_user StockMovement[] @relation("StockMovement_user")
+  salesOrder_createdBy SalesOrder[] @relation("SalesOrder_createdBy")
+  purchaseOrder_createdBy PurchaseOrder[] @relation("PurchaseOrder_createdBy")
+  employee_createdBy Employee[] @relation("Employee_createdBy")
+  leaveRequest_createdBy LeaveRequest[] @relation("LeaveRequest_createdBy")
+  @@unique([email])
+}
+
+model Grant {
+  id Int @id @default(autoincrement())
+  userId Int
+  departmentId Int
+  module String
+  user User @relation("Grant_user", fields: [userId], references: [id])
+  department Department @relation("Grant_department", fields: [departmentId], references: [id])
+  @@unique([userId, departmentId, module])
+}
+
+model Session {
+  id String @id
+  userId Int
+  mfaPassed Boolean @default(false)
+  otpHash String?
+  otpExpiresAt DateTime?
+  otpSentAt DateTime?
+  expiresAt DateTime
+  user User @relation("Session_user", fields: [userId], references: [id])
+  @@index([userId])
+}
+
+model SmsOutbox {
+  id Int @id @default(autoincrement())
+  phone String
+  body String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id Int @id @default(autoincrement())
+  userId Int?
+  userName String
+  action String
+  entity String
+  entityId String
+  detail String? @db.Text
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model Setting {
+  key String @id
+  value String
+}
+
+model FinanceEntry {
+  id Int @id @default(autoincrement())
+  ref String
+  date DateTime @db.Date
+  type String
+  category String
+  description String
+  amount Decimal @db.Decimal(14, 2)
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  status Status @default(DRAFT)
+  decidedById Int?
+  decidedAt DateTime?
+  decisionNote String?
+  department Department @relation("FinanceEntry_department", fields: [departmentId], references: [id])
+  createdBy User @relation("FinanceEntry_createdBy", fields: [createdById], references: [id])
+  @@unique([ref])
+  @@index([departmentId, status])
+  @@index([date])
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+  sku String
+  name String
+  unitPrice Decimal @db.Decimal(14, 2)
+  unitCost Decimal @db.Decimal(14, 2)
+  quantity Int @default(0)
+  reorderLevel Int @default(0)
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  department Department @relation("Product_department", fields: [departmentId], references: [id])
+  createdBy User @relation("Product_createdBy", fields: [createdById], references: [id])
+  stockMovement_product StockMovement[] @relation("StockMovement_product")
+  salesLine_product SalesLine[] @relation("SalesLine_product")
+  purchaseLine_product PurchaseLine[] @relation("PurchaseLine_product")
+  @@unique([sku])
+  @@index([departmentId])
+  @@index([name])
+}
+
+model StockMovement {
+  id Int @id @default(autoincrement())
+  productId Int
+  delta Int
+  ref String
+  userId Int
+  createdAt DateTime @default(now())
+  product Product @relation("StockMovement_product", fields: [productId], references: [id])
+  user User @relation("StockMovement_user", fields: [userId], references: [id])
+  @@index([productId, createdAt])
+}
+
+model SalesOrder {
+  id Int @id @default(autoincrement())
+  ref String
+  date DateTime @db.Date
+  customerName String
+  notes String?
+  total Decimal @db.Decimal(14, 2)
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  status Status @default(DRAFT)
+  decidedById Int?
+  decidedAt DateTime?
+  decisionNote String?
+  department Department @relation("SalesOrder_department", fields: [departmentId], references: [id])
+  createdBy User @relation("SalesOrder_createdBy", fields: [createdById], references: [id])
+  lines SalesLine[] @relation("SalesLine_order")
+  @@unique([ref])
+  @@index([departmentId, status])
+  @@index([date])
+}
+
+model SalesLine {
+  id Int @id @default(autoincrement())
+  orderId Int
+  productId Int
+  quantity Int
+  unitPrice Decimal @db.Decimal(14, 2)
+  order SalesOrder @relation("SalesLine_order", fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation("SalesLine_product", fields: [productId], references: [id])
+  @@index([orderId])
+  @@index([productId])
+}
+
+model PurchaseOrder {
+  id Int @id @default(autoincrement())
+  ref String
+  date DateTime @db.Date
+  supplierName String
+  notes String?
+  total Decimal @db.Decimal(14, 2)
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  status Status @default(DRAFT)
+  decidedById Int?
+  decidedAt DateTime?
+  decisionNote String?
+  department Department @relation("PurchaseOrder_department", fields: [departmentId], references: [id])
+  createdBy User @relation("PurchaseOrder_createdBy", fields: [createdById], references: [id])
+  lines PurchaseLine[] @relation("PurchaseLine_order")
+  @@unique([ref])
+  @@index([departmentId, status])
+  @@index([date])
+}
+
+model PurchaseLine {
+  id Int @id @default(autoincrement())
+  orderId Int
+  productId Int
+  quantity Int
+  unitPrice Decimal @db.Decimal(14, 2)
+  order PurchaseOrder @relation("PurchaseLine_order", fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation("PurchaseLine_product", fields: [productId], references: [id])
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Employee {
+  id Int @id @default(autoincrement())
+  code String
+  name String
+  position String
+  email String?
+  phone String?
+  joinDate DateTime @db.Date
+  salary Decimal @db.Decimal(14, 2)
+  employment String
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  department Department @relation("Employee_department", fields: [departmentId], references: [id])
+  createdBy User @relation("Employee_createdBy", fields: [createdById], references: [id])
+  leaveRequest_employee LeaveRequest[] @relation("LeaveRequest_employee")
+  @@unique([code])
+  @@index([departmentId])
+}
+
+model LeaveRequest {
+  id Int @id @default(autoincrement())
+  employeeId Int
+  type String
+  startDate DateTime @db.Date
+  endDate DateTime @db.Date
+  reason String
+  departmentId Int
+  createdById Int
+  createdAt DateTime @default(now())
+  status Status @default(DRAFT)
+  decidedById Int?
+  decidedAt DateTime?
+  decisionNote String?
+  department Department @relation("LeaveRequest_department", fields: [departmentId], references: [id])
+  createdBy User @relation("LeaveRequest_createdBy", fields: [createdById], references: [id])
+  employee Employee @relation("LeaveRequest_employee", fields: [employeeId], references: [id])
+  @@index([departmentId, status])
+  @@index([employeeId])
+}
