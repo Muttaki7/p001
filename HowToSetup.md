@@ -1,4 +1,4 @@
-# How to set up
+﻿# How to set up
 
 ## Requirements
 Node.js 22.12 or newer, MySQL 8, internet access for `npm ci`.

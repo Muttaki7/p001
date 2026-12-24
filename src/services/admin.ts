@@ -79,7 +79,7 @@ export async function saveSettings(actor: CurrentUser, input: Input) {
   ownerOnly(actor);
   const values = {
     companyName: check(z.string().min(2, "Enter a company name.").max(100), input.companyName?.trim()),
-    currency: check(z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as BDT."), input.currency?.trim().toUpperCase()),
+    currency: check(z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as USD."), input.currency?.trim().toUpperCase()),
     timeZone: check(z.string().refine((tz) => Intl.supportedValuesOf("timeZone").includes(tz) || tz === "UTC", "Unknown time zone."), input.timeZone?.trim()),
   };
   for (const [key, value] of Object.entries(values)) {

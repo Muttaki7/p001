@@ -1,4 +1,4 @@
-# Enterprise Resource Planning (P001)
+﻿# Enterprise Resource Planning (P001)
 
 Finance, Sales, Purchasing, Inventory, HR and a role-based dashboard in one web app.
 Next.js 16, TypeScript, Prisma 7, MySQL 8.
@@ -12,7 +12,7 @@ Next.js 16, TypeScript, Prisma 7, MySQL 8.
 - AI Analysis: forecasts, unusual entries, stock-out risk, top sellers, late approvals
 - Optional AI assistant for questions, using a local or hosted model you configure
 - Search, filters, pagination, CSV export, audit log, light and dark mode.
-- Company name, currency and time zone are settings (defaults: BDT, Asia/Dhaka).
+- Company name, currency and time zone are settings (defaults: USD, UTC (changeable in Settings)).
 
 ## Devices
 | Device | How |
