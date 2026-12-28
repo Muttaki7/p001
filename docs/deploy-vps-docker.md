@@ -5,8 +5,8 @@ Needs a Linux server with 2 GB RAM, Docker with Compose, and a domain pointing t
 2. Set `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` (letters and digits), `APP_URL=https://erp.yourdomain.com`
    and your SMS settings.
 3. `docker compose up -d --build` (the app applies database migrations on start).
-4. Create the owner:
-   `docker compose exec -e OWNER_EMAIL=... -e OWNER_PASSWORD=... -e OWNER_PIN=... app npm run create-owner`
+4. Create the owner: `docker compose exec app npm run create-owner`, then sign in and set your own
+   password and PIN (see HowToSetup.md, First admin login). Do this straight away.
 5. HTTPS with Caddy (`/etc/caddy/Caddyfile`), then `sudo systemctl reload caddy`:
    ```
    erp.yourdomain.com {

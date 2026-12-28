@@ -2,12 +2,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resetDatabase } from "./setup";
 import { db } from "../../src/lib/db";
 import { seed } from "../../prisma/seed";
+import { hashSecret } from "../../src/lib/password";
 import { resourceFor } from "../../src/modules";
 import { completeLogin, startLogin, userForToken, type CurrentUser } from "../../src/services/auth-service";
 import { createRecord, deleteRecord, getRecord, listRecords, updateRecord } from "../../src/services/records";
 import { runStep } from "../../src/services/workflow";
-import { saveSettings, saveUser } from "../../src/services/admin";
+import { saveSettings, saveUser, updateAccount } from "../../src/services/admin";
 import { dashboardData } from "../../src/services/dashboard";
+
+import { INITIAL_ADMIN } from "../../src/lib/demo";
+import { completeFirstLogin, registerAccount } from "../../src/services/accounts";
 
 const PASSWORD = "Test-password-only";
 const PIN = "135790";
@@ -15,9 +19,10 @@ const res = (key: string) => resourceFor(key)!;
 let owner: CurrentUser, manager: CurrentUser, staff: CurrentUser, buyer: CurrentUser, auditor: CurrentUser;
 
 async function signIn(email: string) {
-  const pending = await startLogin(email, PASSWORD);
+  const admin = email === INITIAL_ADMIN.email;
+  const pending = await startLogin(email, admin ? INITIAL_ADMIN.password : PASSWORD);
   const user = await db.user.findUniqueOrThrow({ where: { email } });
-  let code = PIN;
+  let code = admin ? INITIAL_ADMIN.pin : PIN;
   if (user.mfaMethod === "SMS") code = (await db.smsOutbox.findFirstOrThrow({ orderBy: { id: "desc" } })).body.match(/\d{6}/)![0];
   return (await userForToken(await completeLogin(pending, code)))!;
 }
@@ -25,7 +30,7 @@ async function signIn(email: string) {
 beforeAll(async () => {
   await resetDatabase();
   await seed(PASSWORD, PIN);
-  owner = await signIn("owner@example.com");
+  owner = await signIn("admin@example.com");
   manager = await signIn("manager@example.com");
   staff = await signIn("staff@example.com");
   buyer = await signIn("buyer@example.com");
@@ -37,9 +42,48 @@ const product = () => db.product.findFirstOrThrow({ where: { sku: "SKU-00001" } 
 const order = async (quantity: number) => ({ productId: String((await product()).id), quantity: String(quantity), unitPrice: "200" });
 const salesInput = { date: "2026-03-01", customerName: "Test Customer (demo)" };
 
+describe("accounts", () => {
+  const request = { name: "New Person", email: "new@example.com", password: "Register-test-1", confirmPassword: "Register-test-1", pin: "112233" };
+
+  it("a registered account has no access until the owner approves it", async () => {
+    await registerAccount(request);
+    await registerAccount(request); // same answer for an existing email
+    const user = await db.user.findUniqueOrThrow({ where: { email: request.email } });
+    expect(user).toMatchObject({ active: false, pendingApproval: true, role: "STAFF", departmentId: null });
+    await expect(startLogin(request.email, request.password)).rejects.toThrow("waiting");
+    const department = await db.department.findFirstOrThrow();
+    await saveUser(owner, user.id, { name: user.name, email: user.email, role: "STAFF", mfaMethod: "PIN", departmentId: String(department.id), active: "on" });
+    await expect(startLogin(request.email, request.password)).resolves.toBeTruthy();
+  });
+
+  it("the initial admin must replace the public password and PIN", async () => {
+    expect(owner.mustChangePassword).toBe(true);
+    const next = { password: "Replaced-password-1", confirmPassword: "Replaced-password-1", pin: "654321" };
+    await expect(completeFirstLogin(owner, { ...next, pin: INITIAL_ADMIN.pin })).rejects.toThrow("differ");
+    await completeFirstLogin(owner, next);
+    await expect(startLogin(INITIAL_ADMIN.email, INITIAL_ADMIN.password)).rejects.toThrow();
+    await db.user.update({ where: { id: owner.id }, data: { passwordHash: await hashSecret(INITIAL_ADMIN.password), pinHash: await hashSecret(INITIAL_ADMIN.pin) } });
+    owner = await signIn(INITIAL_ADMIN.email);
+  });
+});
+
+describe("public demo mode", () => {
+  it("cannot lock or change the shared admin", async () => {
+    process.env.DEMO_MODE = "true";
+    try {
+      for (let i = 0; i < 6; i++) await startLogin(INITIAL_ADMIN.email, "wrong-password").catch(() => {});
+      expect((await signIn(INITIAL_ADMIN.email)).mustChangePassword).toBe(false);
+      await expect(saveUser(owner, owner.id, { name: "x y", email: owner.email, role: "OWNER", mfaMethod: "PIN", active: "on" })).rejects.toThrow("demo administrator");
+      await expect(updateAccount(owner, { currentPassword: INITIAL_ADMIN.password, mfaMethod: "PIN" })).rejects.toThrow("demo administrator");
+    } finally {
+      delete process.env.DEMO_MODE;
+    }
+  });
+});
+
 describe("2FA", () => {
   it("does not sign in after the password alone", async () => {
-    const pending = await startLogin("owner@example.com", PASSWORD);
+    const pending = await startLogin(INITIAL_ADMIN.email, INITIAL_ADMIN.password);
     expect(await userForToken(pending)).toBeNull();
     await expect(completeLogin(pending, "000000")).rejects.toThrow("not correct");
   });

@@ -11,6 +11,7 @@ access, two-step sign-in and BDT / Asia/Dhaka defaults.
 - Approval workflow with decider and time; managers cannot approve their own entries
 - Owner, Department Manager, Staff and read-only Auditor roles; read grants between departments
 - Password plus PIN or SMS code, lockout, audit log
+- Create-account page with Owner approval
 - AI Analysis page (statistical forecasts and alerts, no paid service)
 - Optional AI assistant: connect your own OpenAI-compatible model
 - Search, filters, pagination, CSV export
@@ -22,7 +23,7 @@ access, two-step sign-in and BDT / Asia/Dhaka defaults.
 Node.js 22.12+, MySQL 8. An SMS gateway only if you use SMS codes.
 
 ## Size
-32 screens, 16 database tables.
+34 screens, 16 database tables.
 
 ## Limitations
 - Not an accounting system: no general ledger, tax/VAT, payroll or bank reconciliation

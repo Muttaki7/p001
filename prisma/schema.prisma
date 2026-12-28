@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -51,6 +52,8 @@ model User {
   phone String?
   mfaMethod MfaMethod @default(PIN)
   active Boolean @default(true)
+  pendingApproval Boolean @default(false)
+  mustChangePassword Boolean @default(false)
   failedAttempts Int @default(0)
   lockedUntil DateTime?
   createdAt DateTime @default(now())

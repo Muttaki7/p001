@@ -59,3 +59,13 @@ export function parseLines(lines: { productId: string; quantity: string; unitPri
 
 export const lineTotal = (lines: Line[]) =>
   (lines.reduce((sum, l) => sum + l.quantity * Math.round(Number(l.unitPrice) * 100), 0) / 100).toFixed(2);
+
+export const passwordRule = z.string().min(10, "Password needs at least 10 characters.").max(100);
+export const pinRule = z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits.");
+
+/** Parses one value, turning a failure into a form message. */
+export const check = <T>(schema: z.ZodType<T>, value: unknown): T => {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new AppError(result.error.issues[0].message);
+  return result.data;
+};

@@ -1,11 +1,13 @@
 import { db } from "./db";
+import { demoMode } from "./demo";
 
 /**
  * `outbox` keeps messages in the database for demos (read them with `npm run sms:outbox`).
  * `http` posts to your own SMS gateway.
  */
 export async function sendSms(phone: string, body: string): Promise<void> {
-  if ((process.env.SMS_PROVIDER ?? "outbox") === "outbox") {
+  // A public demo never sends real messages.
+  if (demoMode() || (process.env.SMS_PROVIDER ?? "outbox") === "outbox") {
     await db.smsOutbox.create({ data: { phone, body } });
     return;
   }

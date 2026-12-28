@@ -1,38 +1,39 @@
-﻿# Enterprise Resource Planning (P001)
+# Enterprise Resource Planning (P001)
 
-Finance, Sales, Purchasing, Inventory, HR and a role-based dashboard in one web app.
-Next.js 16, TypeScript, Prisma 7, MySQL 8.
+A self-hosted ERP for small businesses covering inventory, sales, purchasing, finance and HR.
+Built with Next.js and TypeScript for the web app, with MySQL as the data store.
 
-- Sign-in: password, then a 6-digit PIN or SMS code. Lockout after 5 failures.
-- Roles: Owner, Department Manager, Staff, Auditor. Departments see their own records unless granted.
-- Draft -> Pending -> Approved/Rejected, recording who decided and when.
-- Delivery and receipt move stock and book the income or expense.
-- 3D look: tilting cards, raised buttons, extruded chart bars, rotating cubes at sign-in
-  (motion is off when the device asks for reduced motion). The APK shows the same effects.
+**Who it is for:** small trading and service companies that need orders, stock, money and
+staff records in one place, with approvals.
+
+## Features
+- Finance, Sales, Purchasing, Inventory, HR (employees and leave) and a dashboard
+- Draft, Pending, Approved or Rejected, recording who decided and when
+- Delivery and receipt move stock and book the income or expense
+- Roles: Owner, Department Manager, Staff, Auditor; read grants between departments
+- Two-step sign-in (PIN or SMS code), lockout, audit log
+- Create an account, approved by the Owner
 - AI Analysis: forecasts, unusual entries, stock-out risk, top sellers, late approvals
-- Optional AI assistant for questions, using a local or hosted model you configure
-- Search, filters, pagination, CSV export, audit log, light and dark mode.
-- Company name, currency and time zone are settings (defaults: USD, UTC (changeable in Settings)).
+- Optional AI assistant using your own OpenAI-compatible model
+- Search, filters, pagination, CSV export, light and dark mode, 3D interface effects
+- Installable web app on Windows, macOS, iOS and Android, plus Android APK source
 
-## Devices
-| Device | How |
+## Screenshots
+| Dashboard | Finance |
 |---|---|
-| Windows, macOS | Open in Chrome or Edge and choose "Install app" (Safari on macOS: File > Add to Dock) |
-| iPhone, iPad | Safari > Share > Add to Home Screen |
-| Android | Chrome > Install app, or the APK from `npm run apk` |
+| ![Dashboard](docs/screenshots/1-dashboard.png) | ![Finance](docs/screenshots/2-finance.png) |
+| ![Sales order](docs/screenshots/3-sales-order.png) | ![Inventory](docs/screenshots/4-inventory.png) |
+| ![Employees](docs/screenshots/5-hr-employees.png) | ![Dark mode](docs/screenshots/6-dashboard-dark.png) |
 
-Installing from a browser needs HTTPS (or localhost). APK files run on Android only.
-The app needs a connection to your server; it does not work offline.
+![Create an account](docs/screenshots/create-account.png)
 
-See [HowToSetup.md](HowToSetup.md), [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md),
-[docs/](docs), [LISTING.md](LISTING.md).
+## Quick start
+See [HowToSetup.md](HowToSetup.md). The initial administrator is `admin@example.com`,
+password `Admin123`, PIN `123456`; the app makes you replace the password and PIN at first sign-in.
 
-## Layout
-`src/modules` record definitions, `src/services` rules and database work,
-`src/lib` shared helpers, `src/app` screens, `prisma` schema and SQL, `android` APK shell.
+## Limitations
+Not an accounting system: no general ledger, tax/VAT, payroll or invoices. English only,
+one company per installation, needs a server connection. More in [docs/listing.md](docs/listing.md).
 
-## Third-party licences
-Run `npm run licenses`. Most are MIT, Apache-2.0, ISC or BSD. The MariaDB/MySQL
-connector (`mariadb`) is LGPL-2.1+, and Next's optional image library (libvips) is
-LGPL-3.0+. Both are used unmodified, installed by npm and replaceable; keep their
-licence files when you distribute.
+## Licence
+See [LICENSE-NOTE.md](LICENSE-NOTE.md).

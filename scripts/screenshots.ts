@@ -1,10 +1,11 @@
 /**
  * Saves the 6 listing screenshots (1920x1080) plus one for every other screen.
- * Needs a running, seeded app and SEED_PASSWORD / SEED_PIN.
+ * Needs a running, seeded app (not DEMO_MODE) whose admin has already passed the first sign-in change.
  */
 import "dotenv/config";
 import { mkdirSync } from "node:fs";
 import { chromium, type Page } from "@playwright/test";
+import { INITIAL_ADMIN } from "../src/lib/demo";
 
 const base = process.env.APP_URL ?? "http://localhost:3000";
 const out = "screenshots";
@@ -22,19 +23,18 @@ async function firstRecord(page: Page, list: string) {
 }
 
 async function main() {
-  const { SEED_PASSWORD, SEED_PIN } = process.env;
-  if (!SEED_PASSWORD || !SEED_PIN) throw new Error("Set SEED_PASSWORD and SEED_PIN (the values used for seeding).");
   mkdirSync(`${out}/all`, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce" });
 
+  await shot(page, "/register", "all/create-account");
   await shot(page, "/login", "all/01-login");
-  await page.getByLabel("Email").fill("owner@example.com");
-  await page.getByLabel("Password").fill(SEED_PASSWORD);
+  await page.getByLabel("Email").fill(INITIAL_ADMIN.email);
+  await page.getByLabel("Password").fill(INITIAL_ADMIN.password);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/verify");
   await page.screenshot({ path: `${out}/all/02-two-factor-pin.png` });
-  await page.locator('input[name="code"]').fill(SEED_PIN);
+  await page.locator('input[name="code"]').fill(INITIAL_ADMIN.pin);
   await page.getByRole("button", { name: "Verify" }).click();
   await page.getByRole("heading", { name: "Dashboard" }).waitFor();
 

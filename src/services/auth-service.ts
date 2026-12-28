@@ -3,6 +3,7 @@ import { audit } from "../lib/audit";
 import { AppError } from "../lib/errors";
 import { hashSecret, newOtp, newToken, sha256, verifySecret } from "../lib/password";
 import { sendSms } from "../lib/sms";
+import { demoMode, isDemoAdmin } from "../lib/demo";
 
 const MAX_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60_000;
@@ -16,6 +17,7 @@ let dummyHash: Promise<string> | undefined;
 
 async function recordFailure(userId: number) {
   const user = await db.user.update({ where: { id: userId }, data: { failedAttempts: { increment: 1 } } });
+  if (isDemoAdmin(user.email)) return;
   if (user.failedAttempts >= MAX_ATTEMPTS) {
     await db.user.update({ where: { id: userId }, data: { failedAttempts: 0, lockedUntil: new Date(Date.now() + LOCK_MS) } });
     await db.session.deleteMany({ where: { userId } });
@@ -28,11 +30,14 @@ export async function startLogin(email: string, password: string) {
   const user = await db.user.findUnique({ where: { email: email.trim().toLowerCase() } });
   dummyHash ??= hashSecret("timing-equaliser");
   const ok = await verifySecret(password, user?.passwordHash ?? (await dummyHash));
-  if (!user || !user.active || (user.lockedUntil && user.lockedUntil > new Date())) throw new AppError(BAD_LOGIN);
+  if (!user || (user.lockedUntil && user.lockedUntil > new Date())) throw new AppError(BAD_LOGIN);
   if (!ok) {
     await recordFailure(user.id);
     throw new AppError(BAD_LOGIN);
   }
+  // Said only to someone who knows the password.
+  if (user.pendingApproval) throw new AppError("Your account is waiting for an administrator to approve it.");
+  if (!user.active) throw new AppError(BAD_LOGIN);
   const token = newToken();
   await db.session.deleteMany({ where: { userId: user.id, expiresAt: { lt: new Date() } } });
   await db.session.create({ data: { id: sha256(token), userId: user.id, expiresAt: new Date(Date.now() + PENDING_MS) } });
@@ -96,7 +101,8 @@ export async function userForToken(token: string) {
   });
   if (!session || !session.mfaPassed || session.expiresAt < new Date() || !session.user.active) return null;
   const { id, name, email, role, departmentId, mfaMethod, phone, grant_user } = session.user;
-  return { id, name, email, role, departmentId, mfaMethod, phone, grants: grant_user };
+  const mustChangePassword = session.user.mustChangePassword && !demoMode();
+  return { id, name, email, role, departmentId, mfaMethod, phone, mustChangePassword, grants: grant_user };
 }
 
 export const endSession = (token: string) => db.session.deleteMany({ where: { id: sha256(token) } });

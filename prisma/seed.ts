@@ -3,6 +3,7 @@ import "dotenv/config";
 import { randomBytes, randomInt } from "node:crypto";
 import { db } from "../src/lib/db";
 import { hashSecret } from "../src/lib/password";
+import { INITIAL_ADMIN } from "../src/lib/demo";
 
 const day = (offset: number) => new Date(new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10));
 const pick = <T>(list: T[], i: number) => list[i % list.length];
@@ -16,7 +17,12 @@ export async function seed(password: string, pin: string) {
   const pinHash = await hashSecret(pin);
   const person = (email: string, name: string, role: "OWNER" | "MANAGER" | "STAFF" | "AUDITOR", departmentId: number | null, sms = false) =>
     db.user.create({ data: { email, name, role, departmentId, passwordHash, pinHash, phone: sms ? "+8800000000000" : null, mfaMethod: sms ? "SMS" : "PIN" } });
-  const owner = await person("owner@example.com", "Demo Owner", "OWNER", null);
+  const owner = await db.user.create({
+    data: {
+      email: INITIAL_ADMIN.email, name: "Administrator", role: "OWNER", mustChangePassword: true,
+      passwordHash: await hashSecret(INITIAL_ADMIN.password), pinHash: await hashSecret(INITIAL_ADMIN.pin),
+    },
+  });
   const salesBoss = await person("manager@example.com", "Sales Manager", "MANAGER", sales.id);
   const salesStaff = await person("staff@example.com", "Sales Staff", "STAFF", sales.id, true);
   const buyer = await person("buyer@example.com", "Procurement Manager", "MANAGER", procurement.id);
@@ -106,7 +112,7 @@ if (process.argv[1]?.endsWith("seed.ts")) {
   const pin = process.env.SEED_PIN || String(randomInt(100000, 1000000));
   seed(password, pin)
     .then((created) => console.log(created
-      ? `Demo data created.\nLogin: owner@example.com  Password: ${password}  PIN: ${pin}`
+      ? `Demo data created.\nAdmin: ${INITIAL_ADMIN.email}  Password: ${INITIAL_ADMIN.password}  PIN: ${INITIAL_ADMIN.pin}\nOther demo accounts: password ${password}  PIN ${pin}`
       : "Database already has users; nothing changed."))
     .catch((e) => { console.error(e.message); process.exitCode = 1; })
     .finally(() => db.$disconnect());

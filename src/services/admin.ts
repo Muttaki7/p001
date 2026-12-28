@@ -6,17 +6,11 @@ import { AppError, forbidden } from "../lib/errors";
 import { hashSecret, verifySecret } from "../lib/password";
 import { MODULES } from "../lib/permissions";
 import type { CurrentUser } from "./auth-service";
-import type { Input } from "./validation";
+import { check, passwordRule as password, pinRule as pin, type Input } from "./validation";
+import { isDemoAdmin } from "../lib/demo";
 
-const password = z.string().min(10, "Password needs at least 10 characters.").max(100);
-const pin = z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits.");
 const phone = z.string().regex(/^\+?\d{8,15}$/, "Enter the phone number with digits only, e.g. +8801XXXXXXXXX.");
 
-const check = <T>(schema: z.ZodType<T>, value: unknown): T => {
-  const result = schema.safeParse(value);
-  if (!result.success) throw new AppError(result.error.issues[0].message);
-  return result.data;
-};
 const ownerOnly = (user: CurrentUser) => { if (user.role !== "OWNER") throw forbidden(); };
 
 export async function saveUser(actor: CurrentUser, id: number | null, input: Input) {
@@ -32,6 +26,8 @@ export async function saveUser(actor: CurrentUser, id: number | null, input: Inp
     role, mfaMethod, departmentId, active: input.active === "on",
   };
   if (mfaMethod === "SMS" && !data.phone) throw new AppError("SMS codes need a phone number.");
+  if (id && isDemoAdmin((await db.user.findUnique({ where: { id } }))?.email ?? "")) throw new AppError("The demo administrator cannot be changed.");
+  data.pendingApproval = false;
   if (id === actor.id && (!data.active || role !== "OWNER")) throw new AppError("You cannot remove your own owner access.");
   if (!id || input.password) data.passwordHash = await hashSecret(check(password, input.password));
   if (!id || input.pin) data.pinHash = await hashSecret(check(pin, input.pin));
@@ -79,7 +75,7 @@ export async function saveSettings(actor: CurrentUser, input: Input) {
   ownerOnly(actor);
   const values = {
     companyName: check(z.string().min(2, "Enter a company name.").max(100), input.companyName?.trim()),
-    currency: check(z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as USD."), input.currency?.trim().toUpperCase()),
+    currency: check(z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as BDT."), input.currency?.trim().toUpperCase()),
     timeZone: check(z.string().refine((tz) => Intl.supportedValuesOf("timeZone").includes(tz) || tz === "UTC", "Unknown time zone."), input.timeZone?.trim()),
   };
   for (const [key, value] of Object.entries(values)) {
@@ -90,6 +86,7 @@ export async function saveSettings(actor: CurrentUser, input: Input) {
 
 export async function updateAccount(actor: CurrentUser, input: Input) {
   const user = await db.user.findUniqueOrThrow({ where: { id: actor.id } });
+  if (isDemoAdmin(user.email)) throw new AppError("The demo administrator cannot be changed.");
   if (!(await verifySecret(input.currentPassword ?? "", user.passwordHash))) throw new AppError("Current password is wrong.");
   const mfaMethod = check(z.enum(["PIN", "SMS"]), input.mfaMethod);
   const data: Record<string, unknown> = { mfaMethod, phone: input.phone?.trim() ? check(phone, input.phone.trim()) : null };

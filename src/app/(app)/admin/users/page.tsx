@@ -24,7 +24,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>2FA</th><th>Active</th><th /></tr></thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td><td>{u.department?.name ?? "-"}</td><td>{u.mfaMethod}</td><td>{u.active ? "Yes" : "No"}</td><td><Link href={`?edit=${u.id}`}>Edit</Link></td></tr>
+              <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td><td>{u.department?.name ?? "-"}</td><td>{u.mfaMethod}</td><td>{u.pendingApproval ? "Waiting for approval" : u.active ? "Yes" : "No"}</td><td><Link href={`?edit=${u.id}`}>Edit</Link></td></tr>
             ))}
           </tbody>
         </table>
@@ -40,7 +40,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <label>Phone<input name="phone" defaultValue={edit?.phone ?? ""} /></label>
           <label>Password {edit && "(blank keeps it)"}<input name="password" type="password" autoComplete="new-password" required={!edit} /></label>
           <label>PIN {edit && "(blank keeps it)"}<input name="pin" type="password" inputMode="numeric" maxLength={6} autoComplete="off" required={!edit} /></label>
-          <label className="check"><input name="active" type="checkbox" defaultChecked={edit?.active ?? true} /> Active</label>
+          <label className="check"><input name="active" type="checkbox" defaultChecked={!edit || edit.active || edit.pendingApproval} /> Active</label>
         </div>
         <div className="row"><button>Save user</button>{edit && <Link href="/admin/users">Cancel</Link>}</div>
       </ActionForm>

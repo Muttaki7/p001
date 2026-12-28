@@ -9,6 +9,7 @@ import { listRecords } from "../../../../services/records";
 export async function GET(request: Request, { params }: { params: Promise<{ resource: string }> }) {
   const user = await currentUser();
   if (!user) return new Response("Sign in first.", { status: 401 });
+  if (user.mustChangePassword) return new Response("Change your initial password first.", { status: 403 });
   const resource = resourceFor((await params).resource);
   if (!resource || !can(user, resource.key, "export")) return new Response("Not allowed.", { status: 403 });
   const query = Object.fromEntries(new URL(request.url).searchParams);

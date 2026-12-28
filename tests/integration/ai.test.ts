@@ -39,7 +39,7 @@ afterAll(async () => {
 
 describe("analysis", () => {
   it("finds the unusual entry and the stock at risk", async () => {
-    const result = await insightsFor(await userFor("owner@example.com"), "Asia/Dhaka");
+    const result = await insightsFor(await userFor("admin@example.com"), "Asia/Dhaka");
     expect(result.finance!.unusual.map((e) => e.category)).toEqual(["Rent"]);
     expect(result.finance!.income).not.toBeNull();
     expect(result.stock!.length).toBeGreaterThan(0);
@@ -56,7 +56,7 @@ describe("assistant", () => {
     expect(body).not.toMatch(/Income this month|Demo Employee|salary|Acme Traders|example\.com/);
   });
   it("limits how often a user can ask", async () => {
-    const owner = await userFor("owner@example.com");
+    const owner = await userFor("admin@example.com");
     for (let i = 0; i < 10; i++) await askAssistant(owner, "Summary please");
     await expect(askAssistant(owner, "Summary please")).rejects.toThrow("Too many");
   });

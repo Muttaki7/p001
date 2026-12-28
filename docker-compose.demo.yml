@@ -1,0 +1,11 @@
+# Public demo only: adds HTTPS with an automatic certificate. Used by deploy-demo.sh.
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    command: ["caddy", "reverse-proxy", "--from", "${DEMO_DOMAIN:?set DEMO_DOMAIN in .env}", "--to", "app:3000"]
+    ports: ["80:80", "443:443"]
+    volumes: [caddydata:/data]
+volumes:
+  caddydata:

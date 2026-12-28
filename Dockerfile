@@ -6,7 +6,8 @@ COPY package.json package-lock.json .npmrc prisma.config.ts ./
 COPY prisma ./prisma
 RUN npm ci
 COPY . .
-RUN npm run build && chown -R node:node /app/.next
+# Building opens no database connection; it only needs a well-formed address.
+RUN DATABASE_URL=mysql://build@127.0.0.1:3306/build npm run build && chown -R node:node /app/.next
 ENV NODE_ENV=production
 USER node
 EXPOSE 3000

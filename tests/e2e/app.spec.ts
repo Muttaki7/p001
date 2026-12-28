@@ -28,7 +28,7 @@ test("sales order: SMS login, create, approve, deliver", async ({ page }) => {
 });
 
 test("validation message keeps the form", async ({ page }) => {
-  await signIn(page, "owner@example.com");
+  await signIn(page, "admin@example.com");
   await page.goto("/m/finance/new");
   await page.getByLabel("Department").selectOption({ label: "Accounts" });
   await page.getByLabel("Type").selectOption("EXPENSE");
@@ -41,7 +41,7 @@ test("validation message keeps the form", async ({ page }) => {
 });
 
 test("every module lists, filters and exports", async ({ page }) => {
-  await signIn(page, "owner@example.com");
+  await signIn(page, "admin@example.com");
   for (const key of ["finance", "sales", "purchasing", "inventory", "hr", "leave"]) {
     await page.goto(`/m/${key}`);
     await expect(page.getByRole("button", { name: "Filter" })).toBeVisible();
@@ -64,7 +64,7 @@ test("auditor is read-only and staff cannot open admin pages", async ({ page }) 
 });
 
 test("cards tilt toward the pointer, except with reduced motion", async ({ page }) => {
-  await signIn(page, "owner@example.com");
+  await signIn(page, "admin@example.com");
   const card = page.locator(".stat").first();
   await card.hover({ position: { x: 5, y: 5 } });
   await expect(card).toHaveAttribute("style", /--rx/);
@@ -75,7 +75,7 @@ test("cards tilt toward the pointer, except with reduced motion", async ({ page 
 });
 
 test("AI analysis follows the user's access", async ({ page }) => {
-  await signIn(page, "owner@example.com");
+  await signIn(page, "admin@example.com");
   await page.getByRole("link", { name: "AI Analysis" }).click();
   await expect(page.getByRole("heading", { name: "Unusual finance entries" })).toBeVisible();
   await expect(page.getByText("The assistant is off.")).toBeVisible();
@@ -87,10 +87,25 @@ test("AI analysis follows the user's access", async ({ page }) => {
 
 test("theme toggle and phone layout", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await signIn(page, "owner@example.com");
+  await signIn(page, "admin@example.com");
   const before = await page.locator("html").getAttribute("data-theme");
   await page.getByRole("button", { name: "Light / Dark" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("create an account from the sign-in page", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Full name").fill("Browser Visitor");
+  await page.getByLabel("Email").fill("visitor@example.com");
+  await page.getByLabel("Password (10+ characters)").fill("Visitor-pass-1");
+  await page.getByLabel("Confirm password").fill("Visitor-pass-1");
+  await page.getByLabel("6-digit PIN").fill("778899");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("status")).toContainText("Request received");
+  await signIn(page, "admin@example.com");
+  await page.goto("/admin/users");
+  await expect(page.getByRole("row").filter({ hasText: "visitor@example.com" })).toContainText("Waiting for approval");
 });

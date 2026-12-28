@@ -13,7 +13,7 @@ services:
       interval: 5s
       retries: 30
   app:
-    build: .
+    build: "./Node Project"
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
@@ -21,6 +21,7 @@ services:
       # Use only letters and digits in MYSQL_PASSWORD so this URL stays valid.
       DATABASE_URL: mysql://erp:${MYSQL_PASSWORD}@db:3306/erp
       APP_URL: ${APP_URL:-http://localhost:3000}
+      DEMO_MODE: ${DEMO_MODE:-false}
       SMS_PROVIDER: ${SMS_PROVIDER:-outbox}
       SMS_HTTP_URL: ${SMS_HTTP_URL:-}
       SMS_HTTP_TOKEN: ${SMS_HTTP_TOKEN:-}
@@ -29,6 +30,10 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       SEED_PIN: ${SEED_PIN:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
+      OWNER_PIN: ${OWNER_PIN:-}
+      OWNER_NAME: ${OWNER_NAME:-Administrator}
     ports: ["127.0.0.1:3000:3000"]
 volumes:
   dbdata:

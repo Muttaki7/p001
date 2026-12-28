@@ -18,7 +18,7 @@ PostgreSQL; the product owner asked for MySQL). No paid service is required.
 A grant gives a user **read** access to one module of another department.
 
 ## Screens
-Login, 2FA verify, dashboard, list / create / view / edit for 6 record types,
+Login, create account, first sign-in change, 2FA verify, dashboard, list / create / view / edit for 6 record types,
 users, settings, audit log, my account, offline page.
 
 ## Tables
@@ -32,7 +32,7 @@ Optional assistant (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`): read-only, no tool
 10 questions per user per 10 minutes, each logged.
 
 ## Routes
-`/login`, `/verify`, `/`, `/m/{finance|sales|purchasing|inventory|hr|leave}`
+`/login`, `/register`, `/first-login`, `/verify`, `/`, `/m/{finance|sales|purchasing|inventory|hr|leave}`
 (+ `/new`, `/{id}`, `/{id}/edit`), `/api/export/{type}`, `/admin/users`,
 `/admin/settings`, `/admin/audit`, `/account`.
 

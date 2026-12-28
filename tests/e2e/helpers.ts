@@ -14,11 +14,12 @@ export async function signIn(page: Page, email: string) {
   await page.context().clearCookies();
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("E2e-password-only");
+  const admin = email === "admin@example.com";
+  await page.getByLabel("Password").fill(admin ? "Admin123" : "E2e-password-only");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/verify");
   const sms = await page.getByRole("heading", { name: "Enter your SMS code" }).isVisible();
-  await page.locator('input[name="code"]').fill(sms ? await smsCode() : "246810");
+  await page.locator('input[name="code"]').fill(sms ? await smsCode() : admin ? "123456" : "246810");
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 }
