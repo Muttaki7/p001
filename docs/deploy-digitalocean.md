@@ -3,7 +3,7 @@ Paid service. Check current prices and menu names; this guide has not been run a
 
 1. Push the project to your own private Git repository.
 2. Create a Managed MySQL 8 database.
-3. Create an App from the repository; set the source directory to `Node Project`; it detects the `Dockerfile`. HTTP port: 3000.
+3. Create an App from the repository; set the source directory to `/` (the repository root); it detects the `Dockerfile`. HTTP port: 3000.
 4. Environment variables (encrypt the secret ones):
    - `DATABASE_URL` = `mysql://USER:PASSWORD@HOST:PORT/DATABASE` from the database page
    - `DATABASE_CA_CERT` = contents of the database CA certificate
