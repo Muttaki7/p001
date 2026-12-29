@@ -15,10 +15,17 @@
     }
   ],
   "vars": {
-    "NEXTJS_ENV": "production"
+    "NEXTJS_ENV": "production",
+    "APP_URL": "https://p001.muttaki732.workers.dev"
   }
-  // Add a Hyperdrive binding in the Cloudflare dashboard (or uncomment below
-  // with the ID from `npx wrangler hyperdrive create`) to connect to MySQL.
+  // To make the ERP work on Cloudflare you also need a MySQL 8 database reachable
+  // from the internet with TLS, then a Hyperdrive config. Create it and bind it:
+  //
+  //   npx wrangler hyperdrive create p001-erp-db \
+  //     --connection-string="mysql://USER:PASSWORD@DB_HOST:3306/erp"
+  //
+  // Then uncomment and set the ID below, plus add secrets in the dashboard:
+  //   DATABASE_CA_CERT must NOT be set when using Hyperdrive.
   //,"hyperdrive": [
   //  { "binding": "HYPERDRIVE", "id": "<YOUR_HYPERDRIVE_ID>" }
   //]
